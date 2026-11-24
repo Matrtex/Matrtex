@@ -58,10 +58,9 @@
 
 ## GitHub Stats
 
-<!-- 手动刷新两张快照：python scripts/refresh_stats.py -->
-![GitHub stats](assets/github-stats.svg)
+![GitHub stats](https://github-readme-stats.vercel.app/api?username=Matrtex&show_icons=true&theme=default&include_all_commits=true&count_private=true)
 
-![Top Langs](assets/top-langs.svg)
+![Top Langs](https://github-readme-stats.vercel.app/api/top-langs/?username=Matrtex&theme=default&layout=compact&langs_count=8)
 
 ---
 
