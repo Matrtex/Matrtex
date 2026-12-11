@@ -1,0 +1,76 @@
+name: 更新个人主页统计卡
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: profile-stats
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 生成 GitHub 统计卡
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        with:
+          card: stats
+          options: username=Matrtex&show_icons=true&theme=default&include_all_commits=true
+          path: cards/github-stats.svg
+          fail_on_error: "true"
+      - name: 生成常用语言卡
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        with:
+          card: top-langs
+          options: username=Matrtex&theme=default&layout=compact&langs_count=8
+          path: cards/top-langs.svg
+          fail_on_error: "true"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: profile-stats
+          path: |
+            cards/github-stats.svg
+            cards/top-langs.svg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: profile-stats
+          path: cards
+      - name: 更新仓库中的两张图片
+        shell: bash
+        run: |
+          test -s cards/github-stats.svg
+          test -s cards/top-langs.svg
+          install -m 0644 cards/github-stats.svg assets/github-stats.svg
+          install -m 0644 cards/top-langs.svg assets/top-langs.svg
+          git add -- assets/github-stats.svg assets/top-langs.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: 更新个人主页统计卡'
+          git push origin HEAD:refs/heads/main
