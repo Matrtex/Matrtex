@@ -53,6 +53,7 @@
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 ![Codex](https://img.shields.io/badge/Codex-111111?style=flat-square)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat-square&logo=claude&logoColor=white)
+![Antigravity](https://img.shields.io/badge/Antigravity-4F46E5?style=flat-square&logo=googlegemini&logoColor=white)
 
 ---
 
@@ -61,13 +62,12 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/github-stats-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/github-stats.svg">
-  <img alt="GitHub stats" src="./assets/github-stats.svg">
+  <img alt="GitHub stats" src="./assets/github-stats.svg" width="60.4%">
 </picture>
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/top-langs-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/top-langs.svg">
-  <img alt="Top Langs" src="./assets/top-langs.svg">
+  <img alt="Top Langs" src="./assets/top-langs.svg" width="38.8%">
 </picture>
 
 ---
