@@ -75,9 +75,42 @@ jobs:
         with:
           name: profile-stats
           path: cards
-      - name: 更新仓库中的统计卡图片
+      - name: 对齐统计卡高度并更新图片
         shell: bash
         run: |
+          python3 - <<'EOF'
+          import re
+          from pathlib import Path
+
+          paths = [
+              Path("cards/github-stats.svg"),
+              Path("cards/github-stats-dark.svg"),
+              Path("cards/top-langs.svg"),
+              Path("cards/top-langs-dark.svg"),
+          ]
+          heights = []
+          for p in paths:
+              m = re.search(r'<svg\b[^>]*\bheight="(\d+(?:\.\d+)?)"', p.read_text(encoding="utf-8"))
+              if m:
+                  heights.append(float(m.group(1)))
+          target_h = int(max(heights))
+
+          for p in paths:
+              text = p.read_text(encoding="utf-8")
+              m = re.search(r'<svg\b[^>]*\bheight="(\d+(?:\.\d+)?)"', text)
+              if not m:
+                  continue
+              cur_h = float(m.group(1))
+              if abs(cur_h - target_h) < 0.01:
+                  continue
+              delta = (target_h - cur_h) / 2
+              text = re.sub(r'(<svg\b[^>]*\bheight=")\d+(?:\.\d+)?(")', rf'\g<1>{target_h}\g<2>', text, count=1)
+              text = re.sub(r'(viewBox="0\s+0\s+\d+(?:\.\d+)?\s+)\d+(?:\.\d+)?(")', rf'\g<1>{target_h}\g<2>', text, count=1)
+              for testid in ("card-title", "main-card-body"):
+                  pattern = rf'(data-testid="{testid}"\s+transform="translate\([^,]+,\s*)(\d+(?:\.\d+)?)(\)")'
+                  text = re.sub(pattern, lambda mm: f"{mm.group(1)}{float(mm.group(2)) + delta:g}{mm.group(3)}", text, count=1)
+              p.write_text(text, encoding="utf-8")
+          EOF
           for name in github-stats github-stats-dark top-langs top-langs-dark; do
             test -s "cards/${name}.svg"
             install -m 0644 "cards/${name}.svg" "assets/${name}.svg"
